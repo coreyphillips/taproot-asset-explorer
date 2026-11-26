@@ -1,4 +1,5 @@
 import { fetchLatest, formatSupply, getAsset, loadCatalog, loadOverview, searchAssets } from './data.js';
+import { getAssetMetadata } from './metadata.js';
 
 const $ = id => document.getElementById(id);
 const pageSize = 12;
@@ -17,7 +18,7 @@ let indexPending = false;
 let indexFailed = false;
 let status = '';
 let lastList = '#';
-let detailVersion = 0;
+let detailController = null;
 let debounce;
 let hasOpenedDetail = false;
 
@@ -274,27 +275,119 @@ function txUrl(point) {
   return /^[a-f0-9]{64}:\d+$/i.test(point) ? 'https://mempool.space/tx/' + point.split(':')[0] : '';
 }
 
-function showDetail(asset, note = '') {
+function issuerDescription(body, description) {
+  const excerpt = description.match(/^.{0,700}/su)[0].split('\n', 6).join('\n');
+  const abbreviated = excerpt.length < description.length;
+  const paragraph = node('p', 'issuer-description', abbreviated ? excerpt.trimEnd() + '…' : description);
+  paragraph.id = 'issuer-description';
+  body.append(paragraph);
+  if (!abbreviated) return;
+  const toggle = node('button', 'description-toggle', 'Read full description');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-controls', paragraph.id);
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.addEventListener('click', () => {
+    const expand = toggle.getAttribute('aria-expanded') === 'false';
+    paragraph.textContent = expand ? description : excerpt.trimEnd() + '…';
+    toggle.textContent = expand ? 'Show less' : 'Read full description';
+    toggle.setAttribute('aria-expanded', String(expand));
+  });
+  body.append(toggle);
+}
+
+function showIssuerMetadata(body, metadata, asset) {
+  body.replaceChildren();
+  if (!metadata) {
+    body.append(node('p', 'issuer-status', 'This Universe has no issuer metadata for this asset.'));
+    return;
+  }
+  if (metadata.description) issuerDescription(body, metadata.description);
+  else body.append(node('p', 'issuer-status', 'The published metadata has no readable description.'));
+
+  const fields = node('dl', 'issuer-fields');
+  if (metadata.ticker) field(fields, 'Ticker', metadata.ticker);
+  if (metadata.name && metadata.name !== asset.name) field(fields, 'Name in metadata', metadata.name);
+  if (metadata.issuer) field(fields, 'Issuer', metadata.issuer);
+  if (metadata.collection) field(fields, 'Collection', metadata.collection);
+  if (metadata.website && URL.canParse(metadata.website)) {
+    const url = new URL(metadata.website);
+    if (['https:', 'http:'].includes(url.protocol) && !url.username && !url.password) {
+      field(fields, 'Website', url.href, { href: url.href });
+    }
+  }
+  if (fields.childElementCount) body.append(fields);
+
+  const facts = node('dl', 'detail-list');
+  if (metadata.format) field(facts, 'Format', metadata.format === 'json' ? 'JSON' : 'Opaque');
+  if (metadata.hash) field(facts, 'Metadata hash', metadata.hash, { copy: true });
+  if (facts.childElementCount) {
+    const details = node('details', 'metadata-details');
+    details.append(node('summary', '', 'Metadata details'), facts);
+    body.append(details);
+  }
+}
+
+function issuerPanel(asset, signal) {
+  const panel = node('section', 'detail-card issuer-card');
+  const heading = node('h2', '', 'Issuer information');
+  heading.id = 'issuer-heading';
+  panel.setAttribute('aria-labelledby', heading.id);
+  const body = node('div', 'issuer-body');
+  panel.append(heading, body);
+  async function load() {
+    body.replaceChildren(node('p', 'issuer-status', 'Loading issuer metadata…'));
+    body.setAttribute('aria-busy', 'true');
+    try {
+      const metadata = await getAssetMetadata(asset, { signal });
+      if (!signal.aborted) showIssuerMetadata(body, metadata, asset);
+    } catch {
+      if (signal.aborted) return;
+      const retry = node('button', 'copy-button', 'Retry metadata');
+      retry.type = 'button';
+      retry.addEventListener('click', load);
+      body.replaceChildren(node('p', 'issuer-status', 'Issuer metadata is temporarily unavailable.'), retry);
+    } finally {
+      body.removeAttribute('aria-busy');
+    }
+  }
+  load();
+  return panel;
+}
+
+function createDetailView(asset, signal) {
   const header = node('div', 'detail-head');
+  const grid = node('div', 'detail-grid');
+  const notes = node('div');
+  $('detail-content').replaceChildren(header, issuerPanel(asset, signal), grid, notes);
+  return { header, grid, notes };
+}
+
+function showDetail({ header, grid, notes }, asset, note = '') {
   const title = node('div', 'detail-title');
   title.append(pill(asset), node('h1', '', asset.name));
-  header.append(face(asset), title);
-  const grid = node('div', 'detail-grid');
+  header.replaceChildren(face(asset), title);
+  grid.replaceChildren();
   const issuance = detailCard('Issuance', grid);
   field(issuance, 'Genesis block', asset.height ? numbers.format(asset.height) : 'Unavailable');
   field(issuance, 'Minted', mintDate(asset.timestamp, true));
   field(issuance, asset.groupKey ? 'Anchor asset supply' : 'Asset supply', amount(asset.supply, asset.decimals));
   if (asset.groupKey) field(issuance, 'Group supply', amount(asset.groupSupply, asset.decimals));
   field(issuance, 'Decimal places', asset.decimals);
+  if (asset.proofs != null || asset.syncs != null) {
+    const scope = asset.groupKey ? 'Group activity in this Universe' : 'Activity in this Universe';
+    const activity = node('dl', 'universe-counts');
+    if (asset.proofs != null) field(activity, 'Proofs', formatSupply(asset.proofs));
+    if (asset.syncs != null) field(activity, 'Syncs', formatSupply(asset.syncs));
+    issuance.parentElement.append(node('h3', 'activity-title', scope), activity);
+  }
   const identities = detailCard('Identifiers', grid);
   field(identities, 'Asset ID', asset.id, { copy: true });
   if (asset.groupKey) field(identities, 'Group key', asset.groupKey, { copy: true });
   field(identities, 'Genesis outpoint', asset.genesisPoint, { copy: true, href: txUrl(asset.genesisPoint) });
   field(identities, 'Anchor outpoint', asset.anchorPoint, { copy: true, href: txUrl(asset.anchorPoint) });
-  const content = $('detail-content');
-  content.replaceChildren(header, grid);
-  if (asset.groupKey) content.append(node('p', 'detail-note', 'This Universe lists the group by its anchor asset. The mint date refers to that anchor.'));
-  if (note) content.append(node('p', 'detail-note', note));
+  notes.replaceChildren();
+  if (asset.groupKey) notes.append(node('p', 'detail-note', 'This Universe lists the group by its anchor asset. The mint date refers to that anchor.'));
+  if (note) notes.append(node('p', 'detail-note', note));
   document.title = asset.name + ' | Taproot Atlas';
 }
 
@@ -310,7 +403,8 @@ function detailMessage(title, message, retry) {
 }
 
 async function renderRoute() {
-  const version = ++detailVersion;
+  detailController?.abort();
+  detailController = null;
   const isDetail = location.hash.startsWith('#asset/');
   $('catalog').hidden = isDetail;
   $('detail').hidden = !isDetail;
@@ -338,20 +432,27 @@ async function renderRoute() {
     detailMessage('Invalid asset ID', 'An asset ID contains 64 hexadecimal characters.');
     return;
   }
+  detailController = new AbortController();
+  const { signal } = detailController;
+  let view;
+  function present(asset, note) {
+    view ??= createDetailView(asset, signal);
+    showDetail(view, asset, note);
+  }
   const cached = latest?.find(asset => asset.id === id) || overview?.assets.find(asset => asset.id === id);
-  if (cached) showDetail(cached);
+  if (cached) present(cached);
   else detailMessage('Loading asset…', 'Looking up the asset in the mainnet Universe.');
   try {
-    const asset = await getAsset(id, { onSnapshot(snapshot) {
-      if (version === detailVersion && !cached) showDetail(snapshot, 'Saved Universe record from ' + formatFetched(snapshot.fetchedAt) + '.');
+    const asset = await getAsset(id, { signal, onSnapshot(snapshot) {
+      if (!signal.aborted && !cached) present(snapshot, 'Saved Universe record from ' + formatFetched(snapshot.fetchedAt) + '.');
     } });
-    if (version !== detailVersion) return;
-    if (asset) showDetail(asset, asset.source === 'snapshot' ? 'Saved Universe record from ' + formatFetched(asset.fetchedAt) + '.' : '');
+    if (signal.aborted) return;
+    if (asset) present(asset, asset.source === 'snapshot' ? 'Saved Universe record from ' + formatFetched(asset.fetchedAt) + '.' : '');
     else if (!cached) detailMessage('Asset not found', 'This Universe has no indexed record for that ID.');
   } catch {
-    if (version !== detailVersion) return;
+    if (signal.aborted) return;
     const fallback = cached || records.find(item => item.id === id);
-    if (fallback) showDetail(fallback, 'The detail service is unavailable. Showing available index data.');
+    if (fallback) present(fallback, 'The detail service is unavailable. Showing available index data.');
     else detailMessage('Asset lookup unavailable', 'The Universe and saved detail record could not be reached.', true);
   }
 }

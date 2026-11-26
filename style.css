@@ -163,6 +163,21 @@ td.block-cell { font-size: .875rem; }
 .detail-line dd > .copy-button { flex-shrink: 0; }
 .detail-line code, .detail-line .mono, .detail-card code { font-family: var(--font-mono); font-size: .8125rem; line-height: 1.65; overflow-wrap: anywhere; }
 .detail-card dd, .detail-line span, .detail-card a { overflow-wrap: anywhere; }
+.issuer-card { margin-bottom: 16px; }
+.issuer-description { max-width: 74ch; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+.issuer-status { color: var(--steam); font-size: .9375rem; line-height: 1.55; }
+.issuer-status + button { margin-top: 10px; }
+.description-toggle { padding: 6px 0; border: 0; background: transparent; color: var(--bloom); font-size: .9375rem; text-decoration: underline; text-underline-offset: 3px; }
+.issuer-fields, .universe-counts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 0; }
+.issuer-fields { margin-top: 16px; padding-top: 15px; border-top: 1px solid #382e27; }
+.issuer-fields .detail-line, .universe-counts .detail-line { padding: 0; border: 0; gap: 3px; max-width: 100%; }
+.issuer-fields dd, .universe-counts dd { line-height: 1.5; }
+.metadata-details { margin-top: 13px; }
+.metadata-details summary { width: fit-content; max-width: 100%; padding: 5px 2px; color: var(--bloom); cursor: pointer; font-size: .875rem; }
+.metadata-details summary:focus-visible { outline: 2px solid var(--bloom); outline-offset: 3px; }
+.metadata-details .detail-list { margin-top: 5px; }
+.metadata-details .detail-line:last-child { padding-bottom: 0; }
+.detail-card .activity-title { margin: 2px 0 11px; padding-top: 15px; border-top: 1px solid #382e27; color: var(--steam); font-size: .9375rem; font-weight: 550; letter-spacing: 0; }
 .copy-button { padding: 7px 11px; min-height: 35px; color: var(--bloom); font-size: .8125rem; }
 .copy-button svg { width: 14px; height: 14px; }
 

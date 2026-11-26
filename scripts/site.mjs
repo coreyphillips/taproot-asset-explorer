@@ -7,6 +7,9 @@ export const siteFiles = [
   'style.css',
   'app.js',
   'data.js',
+  'metadata.js',
+  'issuer.js',
+  'issuer-cbor.js',
   'favicon.svg',
   'terrain.webp',
 ];

@@ -8,6 +8,7 @@ A read-only Taproot Asset explorer for Bitcoin mainnet. Browse confirmed mints b
 
 - Press `/` to search. Names and hexadecimal identifiers accept partial matches. The type filter narrows results to fungible assets or collectibles.
 - Open a row to see its asset ID, mint time in UTC, genesis block, supply, decimal precision and Bitcoin outpoints. A grouped asset also shows its group key and separate anchor and group supplies.
+- The detail page reads the selected asset's public issuance proof for its description, ticker, issuer, collection, display name and website when provided. Open **Metadata details** to inspect the format or copy the metadata hash. [See the Beignet mint](https://coreyphillips.github.io/taproot-asset-explorer/#asset/f01aa361aca47446119fee601516e662bedc491152d5b3128ec68c41f4ddae70).
 - Copy an identifier from its detail page or follow an outpoint to the Bitcoin transaction on mempool.space. Search results, filters, pages and individual assets can all be bookmarked.
 
 ## Coverage and freshness
@@ -15,6 +16,8 @@ A read-only Taproot Asset explorer for Bitcoin mainnet. Browse confirmed mints b
 Atlas reads from the public Lightning Labs mainnet Universe. It covers confirmed assets published to that server. The Universe represents each group with its anchor asset, so a group's displayed genesis date belongs to its anchor. Later issuances within the same group can change its supply without creating a new row. The supply column shows the reported group supply when a group key is present. Amounts retain their original integer precision.
 
 Opening the explorer or choosing **Refresh** checks the newest records against the live Universe. A small saved feed loads alongside that request. The full local-search index loads on search, filtering or pagination. Recently fetched live records are merged into the index by asset ID. The interface displays the timestamps for the feed and index. Asset details can also use the saved record if the Universe is slow or unavailable.
+
+Issuer metadata is optional. Atlas reads plain text, JSON fields and collectible CBOR envelopes with a nested metadata map. For grouped assets it looks for the anchor's exact asset ID. Some large groups require more proof lookups than the page attempts, in which case the detail page reports that metadata is unavailable. Issuance details stay visible during a lookup or retry. [Taproot Assets metadata guide](https://docs.lightning.engineering/lightning-network-tools/taproot-assets/asset-metadata).
 
 GitHub Actions rebuilds the catalog daily at 04:27 UTC, on pushes to `main`, and on manual dispatch. A successful build deploys the site and snapshot together. Generated data stays out of Git history.
 
