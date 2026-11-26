@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#110e0c">
+  <meta name="description" content="Explore Taproot Assets on Bitcoin mainnet. Find newly minted assets and look up their genesis, supply and identity.">
+  <title>Taproot Atlas | Taproot Asset Explorer</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbol-sheet" aria-hidden="true" focusable="false">
+    <symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="grid-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></symbol>
+    <symbol id="layers-icon" viewBox="0 0 24 24"><path d="m2.5 7.5 9.5-5 9.5 5-9.5 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="gem-icon" viewBox="0 0 24 24"><path d="m3 8 4.2-4.6h9.6L21 8l-9 12.5zM3 8h18m-13.8-4.6L9 8l3 12.5L15 8l1.8-4.6"/></symbol>
+    <symbol id="filter-icon" viewBox="0 0 24 24"><path d="M3 7h9m5 0h4M3 17h3m5 0h10"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
+    <symbol id="refresh-icon" viewBox="0 0 24 24"><path d="M20.8 9a8.5 8.5 0 0 0-14.3-3L3 9m0-5v5h5m-4.8 6a8.5 8.5 0 0 0 14.3 3l3.5-3m0 5v-5h-5"/></symbol>
+    <symbol id="caret-icon" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="prev-icon" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+    <symbol id="next-icon" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+    <symbol id="external-icon" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7L11 13m-1-8H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4"/></symbol>
+    <symbol id="chevron-left" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="shell nav-bar">
+      <a class="wordmark" href="./" aria-label="Taproot Atlas home"><img src="./favicon.svg" width="36" height="36" alt=""><span>Taproot <b>Atlas</b></span></a>
+      <span id="network" class="network"><i aria-hidden="true"></i>Bitcoin mainnet</span>
+    </div>
+  </header>
+
+  <main id="main" class="shell" tabindex="-1">
+    <section id="catalog" aria-labelledby="hero-title">
+      <div class="hero">
+        <img class="terrain" src="./terrain.webp" alt="" width="1365" height="510" fetchpriority="high">
+        <div class="hero-content">
+          <h1 id="hero-title">Taproot Asset Explorer</h1>
+          <p>Discover new mints and explore assets issued on Bitcoin.</p>
+          <form id="search-form" class="search-form" role="search">
+            <svg class="icon search-symbol" aria-hidden="true"><use href="#search-icon"/></svg>
+            <label for="search" class="sr-only">Search by asset name, asset ID or group key</label>
+            <input id="search" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Name, ID or group key">
+            <button id="clear-search" class="clear-search" type="button" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#close-icon"/></svg></button>
+            <kbd class="shortcut" aria-hidden="true">/</kbd>
+            <button class="search-submit" type="submit">Search</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="metric-grid" role="group" aria-label="Universe statistics" aria-describedby="metric-context">
+        <div class="metric">
+          <div class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#grid-icon"/></svg></div>
+          <div><span class="metric-name">Indexed assets</span><strong id="asset-count" class="metric-value">...</strong></div>
+        </div>
+        <div class="metric">
+          <div class="metric-icon mint"><svg class="icon" aria-hidden="true"><use href="#layers-icon"/></svg></div>
+          <div><span class="metric-name">Latest genesis block</span><strong id="latest-block" class="metric-value">...</strong></div>
+        </div>
+        <div class="metric">
+          <div class="metric-icon gold"><svg class="icon" aria-hidden="true"><use href="#gem-icon"/></svg></div>
+          <div><span class="metric-name">Collectibles</span><strong id="collectible-count" class="metric-value">...</strong></div>
+        </div>
+      </div>
+      <p id="metric-context" class="metric-context">Confirmed assets and group anchors published to the Lightning Labs Universe.</p>
+
+      <section class="feed" aria-labelledby="feed-title">
+        <div class="feed-top">
+          <div class="feed-heading"><h2 id="feed-title">Recent mints</h2><span id="result-count" class="result-count"></span></div>
+          <div class="feed-controls">
+            <div class="select-wrap">
+              <svg class="icon filter-symbol" aria-hidden="true"><use href="#filter-icon"/></svg>
+              <label for="type-filter" class="sr-only">Asset type</label>
+              <select id="type-filter">
+                <option value="ALL">All types</option>
+                <option value="NORMAL">Fungible</option>
+                <option value="COLLECTIBLE">Collectibles</option>
+              </select>
+              <svg class="icon select-caret" aria-hidden="true"><use href="#caret-icon"/></svg>
+            </div>
+            <button id="refresh" class="control icon-only" type="button" aria-label="Refresh assets" title="Refresh assets"><svg class="icon" aria-hidden="true"><use href="#refresh-icon"/></svg></button>
+          </div>
+        </div>
+        <p id="status" class="feed-status" role="status">Loading the asset index...</p>
+        <div class="table-frame">
+          <table aria-labelledby="feed-title">
+            <thead><tr><th scope="col">Asset</th><th scope="col">Type</th><th scope="col" class="numeric">Supply</th><th scope="col" class="block-cell">Genesis block</th><th scope="col" class="go-cell"><span class="sr-only">Details</span></th></tr></thead>
+            <tbody id="feed-body"></tbody>
+          </table>
+          <div id="empty" class="empty-state" hidden></div>
+          <div class="pagination">
+            <span id="page-info" aria-live="polite"></span>
+            <div class="page-buttons">
+              <button class="control page-button" id="prev" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#prev-icon"/></svg>Previous</button>
+              <button class="control page-button" id="next" type="button" disabled>Next<svg class="icon" aria-hidden="true"><use href="#next-icon"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section id="detail" class="detail" aria-label="Asset details" hidden>
+      <a href="#" id="back-link" class="back-link"><svg class="icon" aria-hidden="true"><use href="#chevron-left"/></svg> Back to explorer</a>
+      <div id="detail-content"></div>
+    </section>
+    <noscript><p class="empty-state">Enable JavaScript to load the asset index and search for mints.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span class="footer-brand"><img src="./favicon.svg" width="22" height="22" alt=""> Taproot Atlas</span>
+      <a id="source-link" href="https://universe.lightning.finance/v1/taproot-assets/universe/stats/assets?limit=1" target="_blank" rel="noopener noreferrer">Universe API <svg class="icon" aria-hidden="true"><use href="#external-icon"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>

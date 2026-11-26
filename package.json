@@ -1,0 +1,16 @@
+{
+  "name": "taproot-asset-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Explore Taproot Assets on Bitcoin mainnet.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs --built"
+  }
+}
