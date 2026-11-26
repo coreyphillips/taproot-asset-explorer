@@ -35,3 +35,14 @@ test('unsupported or malformed CBOR cannot yield partial metadata', () => {
     assert.equal(readCborMetadata(input), null);
   }
 });
+
+test('selects image content from a collectible media list', () => {
+  const record = bytes(`
+    a2 64 74797065 6b 636f6c6c65637469626c65
+       67 636f6e74656e74 a1 65 6d65646961 82
+         a2 63 757269 67 762e7765626d31 6c 636f6e74656e745f74797065 6a 766964656f2f7765626d
+         a2 63 757269 75 68747470733a2f2f6578616d706c652e6f72672f61
+            6c 636f6e74656e745f74797065 69 696d6167652f706e67
+  `);
+  assert.deepEqual(readCborMetadata(record), { image: 'https://example.org/a' });
+});

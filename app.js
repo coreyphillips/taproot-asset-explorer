@@ -327,7 +327,18 @@ function showIssuerMetadata(body, metadata, asset) {
   }
 }
 
-function issuerPanel(asset, signal) {
+function loadIssuerImage(icon, src, name, signal) {
+  const image = node('img', 'issuer-artwork');
+  image.alt = 'Issuer artwork for ' + name;
+  image.referrerPolicy = 'no-referrer';
+  image.decoding = 'async';
+  image.addEventListener('load', () => icon.replaceWith(image), { once: true, signal });
+  image.addEventListener('error', () => image.replaceWith(icon), { once: true, signal });
+  signal.addEventListener('abort', () => image.removeAttribute('src'), { once: true });
+  image.src = src;
+}
+
+function issuerPanel(asset, signal, icon) {
   const panel = node('section', 'detail-card issuer-card');
   const heading = node('h2', '', 'Issuer information');
   heading.id = 'issuer-heading';
@@ -339,7 +350,9 @@ function issuerPanel(asset, signal) {
     body.setAttribute('aria-busy', 'true');
     try {
       const metadata = await getAssetMetadata(asset, { signal });
-      if (!signal.aborted) showIssuerMetadata(body, metadata, asset);
+      if (signal.aborted) return;
+      showIssuerMetadata(body, metadata, asset);
+      if (metadata?.image) loadIssuerImage(icon, metadata.image, asset.name, signal);
     } catch {
       if (signal.aborted) return;
       const retry = node('button', 'copy-button', 'Retry metadata');
@@ -356,16 +369,17 @@ function issuerPanel(asset, signal) {
 
 function createDetailView(asset, signal) {
   const header = node('div', 'detail-head');
+  const icon = face(asset);
+  const title = node('div', 'detail-title');
+  header.append(icon, title);
   const grid = node('div', 'detail-grid');
   const notes = node('div');
-  $('detail-content').replaceChildren(header, issuerPanel(asset, signal), grid, notes);
-  return { header, grid, notes };
+  $('detail-content').replaceChildren(header, issuerPanel(asset, signal, icon), grid, notes);
+  return { title, grid, notes };
 }
 
-function showDetail({ header, grid, notes }, asset, note = '') {
-  const title = node('div', 'detail-title');
-  title.append(pill(asset), node('h1', '', asset.name));
-  header.replaceChildren(face(asset), title);
+function showDetail({ title, grid, notes }, asset, note = '') {
+  title.replaceChildren(pill(asset), node('h1', '', asset.name));
   grid.replaceChildren();
   const issuance = detailCard('Issuance', grid);
   field(issuance, 'Genesis block', asset.height ? numbers.format(asset.height) : 'Unavailable');

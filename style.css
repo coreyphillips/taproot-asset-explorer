@@ -146,7 +146,8 @@ td.block-cell { font-size: .875rem; }
 .back-link { color: var(--steam); background: transparent; border: 0; padding: 10px 5px; text-decoration: none; min-height: 44px; }
 .back-link .icon { width: 17px; height: 17px; }
 .detail-head { margin-block: 18px 24px; display: flex; gap: 20px; align-items: center; }
-.detail-head .asset-face { width: 72px; height: 72px; }
+.detail-head .asset-face, .issuer-artwork { width: 72px; height: 72px; }
+.issuer-artwork { display: block; flex: none; object-fit: contain; border-radius: 10px; background: var(--espresso); }
 .detail-title { min-width: 0; }
 .detail-title h1 { margin-top: 8px; }
 .detail-message { margin: 26px 0 8px; font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 520; letter-spacing: -.045em; }
@@ -258,7 +259,7 @@ td.block-cell { font-size: .875rem; }
   .page-buttons { gap: 4px; }
   .detail { padding-top: 12px; }
   .detail-head { gap: 12px; margin-bottom: 20px; }
-  .detail-head .asset-face { width: 56px; height: 56px; }
+  .detail-head .asset-face, .issuer-artwork { width: 56px; height: 56px; }
 }
 @media (max-width: 360px) {
   .shell { padding-inline: 11px; }

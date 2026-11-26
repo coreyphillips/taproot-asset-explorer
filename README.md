@@ -9,6 +9,7 @@ A read-only Taproot Asset explorer for Bitcoin mainnet. Browse confirmed mints b
 - Press `/` to search. Names and hexadecimal identifiers accept partial matches. The type filter narrows results to fungible assets or collectibles.
 - Open a row to see its asset ID, mint time in UTC, genesis block, supply, decimal precision and Bitcoin outpoints. A grouped asset also shows its group key and separate anchor and group supplies.
 - The detail page reads the selected asset's public issuance proof for its description, ticker, issuer, collection, display name and website when provided. Open **Metadata details** to inspect the format or copy the metadata hash. [See the Beignet mint](https://coreyphillips.github.io/taproot-asset-explorer/#asset/f01aa361aca47446119fee601516e662bedc491152d5b3128ec68c41f4ddae70).
+- Issuer artwork appears beside the asset name once it loads. Atlas can display embedded images, HTTPS image links and IPFS artwork through a public gateway. The asset's patterned icon stays visible when artwork is missing or fails to load. [See an embedded issuer logo](https://coreyphillips.github.io/taproot-asset-explorer/#asset/9d06761d134d9ff026939de9eb1160d287a37ed03173f1d5f45e0b353f5db358).
 - Copy an identifier from its detail page or follow an outpoint to the Bitcoin transaction on mempool.space. Search results, filters, pages and individual assets can all be bookmarked.
 
 ## Coverage and freshness
